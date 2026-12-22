@@ -158,10 +158,12 @@ html:not(.js) .sp .w>span{transform:none}
 .cx p{color:#55534D}
 .tags{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .tags li{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px}
-.track{margin-top:clamp(48px,6vw,80px)}
-.tr{display:flex;gap:clamp(10px,1.4vw,18px);width:max-content;animation:marq 70s linear infinite;will-change:transform}
-.track:hover .tr{animation-play-state:paused}
-@keyframes marq{to{transform:translate3d(-50%,0,0)}}
+.track{margin-top:clamp(48px,6vw,80px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing}
+.track.drag img{pointer-events:none}
+.tr{display:flex;gap:clamp(10px,1.4vw,18px);width:max-content;padding:0 var(--pad)}
+.tr img{-webkit-user-drag:none;user-select:none}
 .tr figure{margin:0;width:clamp(220px,24vw,350px)}
 .tr img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px}
 .tr figcaption{margin-top:8px;color:var(--mut);font-size:10.5px}
@@ -263,5 +265,5 @@ body{font-size:15.5px}
 @media (prefers-reduced-motion:reduce){
 .intro{display:none}
 .js .rv,.js .up,.js .ln>*,.sp .w>span{opacity:1!important;transform:none!important;transition:none!important}
-.hiw img,.bimg img{transform:none!important}.tr{animation:none}
+.hiw img,.bimg img{transform:none!important}
 }

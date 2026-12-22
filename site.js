@@ -19,7 +19,7 @@ const mb=d.querySelector('.mb'),nav=d.getElementById('nav'),lang=d.querySelector
 mb.addEventListener('click',()=>{const o=nav.classList.toggle('o');mb.setAttribute('aria-expanded',o)});
 nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('o');mb.setAttribute('aria-expanded',false)}});
 lang.querySelector('.lb').addEventListener('click',e=>{e.stopPropagation();const o=lang.classList.toggle('o');e.currentTarget.setAttribute('aria-expanded',o)});
-d.addEventListener('click',()=>lang.classList.remove('o'));
+d.addEventListener('click',()=>lang.classList.remove('o'));addEventListener('scroll',()=>{if(lang.classList.contains('o')){lang.classList.remove('o');lang.querySelector('.lb').setAttribute('aria-expanded',false)}},{passive:true});
 d.querySelectorAll('.lm a,.fl a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('mp-lang',a.getAttribute('lang'))}catch(e){}}));
 // split headings into words (keeps <em>)
 d.querySelectorAll('.sp').forEach(el=>{let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=d.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.appendChild(d.createTextNode(w));return}const o=d.createElement('span');o.className='w';const s=d.createElement('span');s.style.setProperty('--i',i++);s.textContent=w;o.appendChild(s);f.appendChild(o)});c.replaceWith(f)}else walk(c)})};walk(el)});
@@ -46,6 +46,22 @@ const frame=()=>{tick=false;const y=scrollY;
 const req=()=>{if(!tick){tick=true;requestAnimationFrame(frame)}};
 if(lenis)lenis.on('scroll',frame);else addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{measure();req()});addEventListener('load',()=>{measure();req()});measure();frame();
 })();
+// MEGODROPS strip: drifts on its own, can be swiped or dragged, loops
+(()=>{const tk=document.querySelector('.track'),tr=tk&&tk.querySelector('.tr');if(!tk)return;
+const auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;let hold=false,until=0,half=0,down=false,sx=0,sl=0,moved=0,vis=false;
+const m=()=>{half=tr.scrollWidth/2};m();addEventListener('resize',m);addEventListener('load',m);
+const wrap=()=>{if(!half)return;if(tk.scrollLeft>=half)tk.scrollLeft-=half;else if(tk.scrollLeft<=0)tk.scrollLeft+=half};
+new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(tk);
+const pause=()=>{hold=true};const resume=()=>{hold=false;until=performance.now()+1800};
+tk.addEventListener('mouseenter',pause);tk.addEventListener('mouseleave',()=>{down=false;tk.classList.remove('drag');resume()});
+tk.addEventListener('touchstart',pause,{passive:true});tk.addEventListener('touchend',resume,{passive:true});
+tk.addEventListener('scroll',wrap,{passive:true});
+tk.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=e.clientX;sl=tk.scrollLeft;tk.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));tk.scrollLeft=sl-dx});
+addEventListener('pointerup',()=>{if(!down)return;down=false;tk.classList.remove('drag')});
+tk.addEventListener('click',e=>{if(moved>5){e.preventDefault();e.stopPropagation()}},true);
+let acc=0;const step=()=>{if(auto&&vis&&!hold&&!down&&performance.now()>until){acc+=.45;const n=Math.floor(acc);if(n){tk.scrollLeft+=n;acc-=n}}requestAnimationFrame(step)};
+tk.scrollLeft=1;requestAnimationFrame(step)})();
 (()=>{const f=document.getElementById('qf');if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));const prod=f.querySelector('select').selectedOptions[0].text;
 const lines=[['Name',v.name],['Company',v.company],['Email',v.email],['Country',v.country],['Product',prod],['Quantity',v.qty],['',v.msg]].filter(x=>x[1]).map(x=>x[0]?x[0]+': '+x[1]:'\n'+x[1]);
 location.href='mailto:'+f.dataset.mail+'?subject='+encodeURIComponent('Quote request – '+(v.company||v.name))+'&body='+encodeURIComponent(lines.join('\n'))})})();
