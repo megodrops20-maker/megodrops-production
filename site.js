@@ -6,8 +6,8 @@ const intro=d.querySelector('.intro');
 const start=()=>{hero.classList.add('go')};
 if(h.classList.contains('seen')||reduce){intro&&intro.remove();start()}
 else{const c=intro.querySelector('.ic');let n=0;const t0=performance.now();
-  const tick=now=>{n=Math.min(100,Math.round((now-t0)/12));c.textContent=String(n).padStart(3,'0');if(n<100)requestAnimationFrame(tick)};requestAnimationFrame(tick);
-  setTimeout(()=>{intro.classList.add('done');start();try{sessionStorage.setItem('mp-intro','1')}catch(e){}setTimeout(()=>intro.remove(),1200)},1350)}
+  const tick=now=>{n=Math.min(100,Math.round((now-t0)/6));c.textContent=String(n).padStart(3,'0');if(n<100)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  setTimeout(()=>{intro.classList.add('done');start();try{sessionStorage.setItem('mp-intro','1')}catch(e){}setTimeout(()=>intro.remove(),800)},650)}
 // smooth scroll
 let lenis=null;
 if(!reduce&&window.Lenis){lenis=new Lenis({lerp:.095,wheelMultiplier:1});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
@@ -33,19 +33,18 @@ const io2=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)setCap
 caps.forEach(c=>{io2.observe(c);c.addEventListener('mouseenter',()=>setCap(+c.dataset.i))});setCap(0);
 // scroll-linked motion
 if(reduce)return;
-const hiw=d.querySelector('.hiw'),himg=hiw.querySelector('img'),bimg=d.querySelector('.bimg'),bi=bimg.querySelector('img'),tr=d.querySelector('.tr'),track=d.querySelector('.track'),steps=d.querySelector('.steps');
+const hiw=d.querySelector('.hiw'),himg=hiw.querySelector('img'),bimg=d.querySelector('.bimg'),bi=bimg.querySelector('img'),steps=d.querySelector('.steps');
 let vh=innerHeight,tw=0,last=0,tick=false;
-const measure=()=>{vh=innerHeight;tw=tr.scrollWidth-innerWidth};
+const measure=()=>{vh=innerHeight};
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const frame=()=>{tick=false;const y=scrollY;
   hd.classList.toggle('s',y>20);hd.classList.toggle('hide',y>last&&y>500&&!nav.classList.contains('o'));last=y;
   let r=hiw.getBoundingClientRect();if(r.bottom>0&&r.top<vh){const p=cl((vh-r.top)/(vh*.85));hiw.style.setProperty('--ci',(4*(1-p)).toFixed(2)+'%');hiw.style.setProperty('--cr',(8*(1-p)).toFixed(1)+'px');himg.style.setProperty('--py',(-(1-cl((r.bottom)/(vh+r.height)))*12).toFixed(2)+'%')}
   r=bimg.getBoundingClientRect();if(r.bottom>0&&r.top<vh){bi.style.setProperty('--py',(-cl((vh-r.top)/(vh+r.height))*20).toFixed(2)+'%')}
-  r=track.getBoundingClientRect();if(r.bottom>0&&r.top<vh){tr.style.transform=`translate3d(${-cl((vh-r.top)/(vh+r.height))*Math.max(0,tw+40)}px,0,0)`}
-  r=steps.getBoundingClientRect();if(r.bottom>0&&r.top<vh){steps.style.setProperty('--pp',cl((vh*.6-r.top)/r.height).toFixed(3))}
+    r=steps.getBoundingClientRect();if(r.bottom>0&&r.top<vh){steps.style.setProperty('--pp',cl((vh*.6-r.top)/r.height).toFixed(3))}
 };
 const req=()=>{if(!tick){tick=true;requestAnimationFrame(frame)}};
-addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{measure();req()});addEventListener('load',()=>{measure();req()});measure();frame();
+if(lenis)lenis.on('scroll',frame);else addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{measure();req()});addEventListener('load',()=>{measure();req()});measure();frame();
 })();
 (()=>{const f=document.getElementById('qf');if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));const prod=f.querySelector('select').selectedOptions[0].text;
 const lines=[['Name',v.name],['Company',v.company],['Email',v.email],['Country',v.country],['Product',prod],['Quantity',v.qty],['',v.msg]].filter(x=>x[1]).map(x=>x[0]?x[0]+': '+x[1]:'\n'+x[1]);
