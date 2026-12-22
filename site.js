@@ -1,10 +1,10 @@
 (()=>{
-const d=document,h=d.documentElement,hd=d.querySelector('.hd'),hero=d.querySelector('.hero');
+const d=document,h=d.documentElement,hd=d.querySelector('.hd'),hero=d.querySelector('.hero')||d.body;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // intro
 const intro=d.querySelector('.intro');
 const start=()=>{hero.classList.add('go')};
-if(h.classList.contains('seen')||reduce){intro&&intro.remove();start()}
+if(!intro||h.classList.contains('seen')||reduce){intro&&intro.remove();start()}
 else{const c=intro.querySelector('.ic');let n=0;const t0=performance.now();
   const tick=now=>{n=Math.min(100,Math.round((now-t0)/6));c.textContent=String(n).padStart(3,'0');if(n<100)requestAnimationFrame(tick)};requestAnimationFrame(tick);
   setTimeout(()=>{intro.classList.add('done');start();try{sessionStorage.setItem('mp-intro','1')}catch(e){}setTimeout(()=>intro.remove(),800)},650)}
@@ -15,6 +15,7 @@ d.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{con
   const p=a.dataset.p;if(p!=null){const s=d.querySelector('#qf select');if(s)s.value=p}
   if(lenis)lenis.scrollTo(el,{offset:id==='#qf'?-110:-70,duration:1.4});else el.scrollIntoView({behavior:'smooth'});if(id==='#qf')setTimeout(()=>{const n=el.querySelector('input');n&&n.focus({preventScroll:true})},1500);history.replaceState(null,'',id)}));
 // menu / language
+const p0=new URLSearchParams(location.search).get('p');if(p0!=null){const s=d.querySelector('#qf select');if(s)s.value=p0}
 const mb=d.querySelector('.mb'),nav=d.getElementById('nav'),lang=d.querySelector('.lang');
 mb.addEventListener('click',()=>{const o=nav.classList.toggle('o');mb.setAttribute('aria-expanded',o)});
 nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('o');mb.setAttribute('aria-expanded',false)}});
@@ -33,15 +34,15 @@ const io2=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)setCap
 caps.forEach(c=>{io2.observe(c);c.addEventListener('mouseenter',()=>setCap(+c.dataset.i))});setCap(0);
 // scroll-linked motion
 if(reduce)return;
-const hiw=d.querySelector('.hiw'),himg=hiw.querySelector('img'),bimg=d.querySelector('.bimg'),bi=bimg.querySelector('img'),steps=d.querySelector('.steps');
+const hiw=d.querySelector('.hiw'),himg=hiw&&hiw.querySelector('img'),bimg=d.querySelector('.bimg'),bi=bimg&&bimg.querySelector('img'),steps=d.querySelector('.steps');
 let vh=innerHeight,tw=0,last=0,tick=false;
 const measure=()=>{vh=innerHeight};
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const frame=()=>{tick=false;const y=scrollY;
   hd.classList.toggle('s',y>20);hd.classList.toggle('hide',y>last&&y>500&&!nav.classList.contains('o'));last=y;
-  let r=hiw.getBoundingClientRect();if(r.bottom>0&&r.top<vh){const p=cl((vh-r.top)/(vh*.85));hiw.style.setProperty('--ci',(4*(1-p)).toFixed(2)+'%');hiw.style.setProperty('--cr',(8*(1-p)).toFixed(1)+'px');himg.style.setProperty('--py',(-(1-cl((r.bottom)/(vh+r.height)))*12).toFixed(2)+'%')}
-  r=bimg.getBoundingClientRect();if(r.bottom>0&&r.top<vh){bi.style.setProperty('--py',(-cl((vh-r.top)/(vh+r.height))*20).toFixed(2)+'%')}
-    r=steps.getBoundingClientRect();if(r.bottom>0&&r.top<vh){steps.style.setProperty('--pp',cl((vh*.6-r.top)/r.height).toFixed(3))}
+  let r;if(hiw){r=hiw.getBoundingClientRect();}if(hiw&&r.bottom>0&&r.top<vh){const p=cl((vh-r.top)/(vh*.85));hiw.style.setProperty('--ci',(4*(1-p)).toFixed(2)+'%');hiw.style.setProperty('--cr',(8*(1-p)).toFixed(1)+'px');himg.style.setProperty('--py',(-(1-cl((r.bottom)/(vh+r.height)))*12).toFixed(2)+'%')}
+  if(bimg)r=bimg.getBoundingClientRect();if(bimg&&r.bottom>0&&r.top<vh){bi.style.setProperty('--py',(-cl((vh-r.top)/(vh+r.height))*20).toFixed(2)+'%')}
+    if(steps)r=steps.getBoundingClientRect();if(steps&&r.bottom>0&&r.top<vh){steps.style.setProperty('--pp',cl((vh*.6-r.top)/r.height).toFixed(3))}
 };
 const req=()=>{if(!tick){tick=true;requestAnimationFrame(frame)}};
 if(lenis)lenis.on('scroll',frame);else addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{measure();req()});addEventListener('load',()=>{measure();req()});measure();frame();
