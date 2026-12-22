@@ -13,7 +13,7 @@ let lenis=null;
 if(!reduce&&window.Lenis){lenis=new Lenis({lerp:.095,wheelMultiplier:1});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
 d.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id.length>1&&d.querySelector(id);if(!el)return;e.preventDefault();
   const p=a.dataset.p;if(p!=null){const s=d.querySelector('#qf select');if(s)s.value=p}
-  if(lenis)lenis.scrollTo(el,{offset:-70,duration:1.4});else el.scrollIntoView({behavior:'smooth'});history.replaceState(null,'',id)}));
+  if(lenis)lenis.scrollTo(el,{offset:id==='#qf'?-110:-70,duration:1.4});else el.scrollIntoView({behavior:'smooth'});if(id==='#qf')setTimeout(()=>{const n=el.querySelector('input');n&&n.focus({preventScroll:true})},1500);history.replaceState(null,'',id)}));
 // menu / language
 const mb=d.querySelector('.mb'),nav=d.getElementById('nav'),lang=d.querySelector('.lang');
 mb.addEventListener('click',()=>{const o=nav.classList.toggle('o');mb.setAttribute('aria-expanded',o)});
